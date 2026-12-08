@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz 2 — Réflexologie | Académie ÉLYSENS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+--vert: #0C2613;
+--sauge: #9EC8B0;
+--beige: #F2EDE4;
+--or: #FFBD46;
+--noir: #1E1E1E;
+--orange: #E0732E;
+--rouge: #8C0009;
+--blanc: #FFFFFF;
+--sauge-l: #E8F4EE;
+--border: #D4C9B8;
+--muted: #6B6B5A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--beige);
+color:var(--noir);font-size:15px;min-height:100vh}
+.hdr{background:var(--vert);padding:16px 28px;display:flex;
+align-items:center;justify-content:space-between;
+position:sticky;top:0;z-index:100;
+box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.hdr-brand{display:flex;align-items:center;gap:12px}
+.hdr-logo{width:36px;height:36px;border-radius:50%;
+background:var(--or);display:flex;align-items:center;justify-content:center;
+font-family:'Cormorant Garamond',serif;font-weight:700;font-size:16px;color:var(--vert)}
+.hdr-text h1{font-family:'Cormorant Garamond',serif;font-size:17px;
+font-weight:600;color:var(--blanc);letter-spacing:.3px}
+.hdr-text p{font-size:11px;color:var(--sauge);margin-top:1px}
+.score-badge{background:var(--or);color:var(--vert);padding:6px 16px;
+border-radius:20px;font-weight:700;font-size:13px;
+font-family:'Outfit',sans-serif;min-width:85px;text-align:center;
+white-space:nowrap}
+.prog-wrap{background:var(--blanc);padding:8px 28px;
+border-bottom:1px solid var(--border);display:none}
+.prog-bar-bg{background:var(--border);border-radius:10px;height:6px;overflow:hidden}
+.prog-bar{background:linear-gradient(90deg,var(--vert),var(--sauge));
+height:100%;border-radius:10px;transition:width .4s}
+.prog-info{display:flex;justify-content:space-between;
+font-size:11px;color:var(--muted);margin-top:3px}
+main{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+.screen{display:none}.screen.active{display:block}
+.card{background:var(--blanc);border-radius:14px;padding:32px;
+box-shadow:0 2px 16px rgba(12,38,19,.09)}
+.welcome-wrap{max-width:540px;margin:24px auto}
+.brand-pill{display:inline-flex;align-items:center;gap:7px;
+background:var(--vert);color:var(--blanc);padding:4px 14px;
+border-radius:20px;font-size:11px;font-weight:600;
+letter-spacing:.6px;margin-bottom:16px}
+.brand-pill span{background:var(--or);color:var(--vert);
+padding:1px 7px;border-radius:10px;font-size:10px}
+.welcome-wrap h2{font-family:'Cormorant Garamond',serif;
+font-size:28px;font-weight:700;color:var(--vert);margin-bottom:4px}
+.welcome-wrap .sub{font-size:13.5px;color:var(--muted);margin-bottom:22px}
+.instr{background:var(--sauge-l);border-left:4px solid var(--sauge);
+border-radius:0 10px 10px 0;padding:14px 16px;
+margin-bottom:18px;font-size:13.5px;line-height:1.8}
+.instr strong{color:var(--vert)}
+.instr ul{margin-left:18px;margin-top:4px}
+.instr li{margin-bottom:2px}
+.alert{border-left:4px solid var(--orange);background:#FEF6EC;
+border-radius:0 10px 10px 0;padding:12px 16px;
+font-size:13px;color:#5A2E00;margin-bottom:22px;line-height:1.6}
+.field{margin-bottom:14px}
+.field label{display:block;font-weight:600;font-size:13px;
+color:var(--vert);margin-bottom:5px}
+.field input{width:100%;padding:10px 13px;
+border:1.5px solid var(--border);border-radius:9px;
+font-family:'Outfit',sans-serif;font-size:14px;transition:border .2s;
+background:var(--beige)}
+.field input:focus{outline:none;border-color:var(--vert);background:var(--blanc)}
+.err{color:var(--rouge);font-size:13px;margin-bottom:10px;display:none}
+.q-card{background:var(--blanc);border-radius:14px;padding:0;
+box-shadow:0 2px 14px rgba(12,38,19,.08);margin-bottom:20px;overflow:hidden}
+.q-num{display:inline-block;background:var(--vert);color:var(--blanc);
+font-size:11px;font-weight:700;padding:3px 12px;
+border-radius:10px;margin-bottom:12px;letter-spacing:.5px}
+.q-text{font-family:'Cormorant Garamond',serif;font-size:18px;
+font-weight:600;color:var(--vert);line-height:1.45;margin-bottom:22px}
+.part-label{font-size:11px;font-weight:700;letter-spacing:.7px;
+color:var(--muted);text-transform:uppercase;margin-bottom:5px}
+.part-hint{font-size:14.5px;color:var(--noir);
+margin-bottom:9px;font-style:italic}
+textarea{width:100%;min-height:105px;padding:11px 13px;
+border:1.5px solid var(--border);border-radius:9px;
+font-family:'Outfit',sans-serif;font-size:15px;
+resize:vertical;transition:border .2s;
+background:var(--beige);line-height:1.65}
+textarea:focus{outline:none;border-color:var(--vert);background:var(--blanc)}
+.autosave{font-size:11px;color:var(--muted);margin-top:3px}
+.sep{border:none;border-top:1.5px solid var(--border);margin:22px 0}
+.choice{display:flex;align-items:flex-start;gap:11px;
+padding:11px 14px;border:1.5px solid var(--border);
+border-radius:10px;margin-bottom:8px;cursor:pointer;
+transition:all .15s;background:var(--blanc);user-select:none}
+.choice:hover:not(.locked){border-color:var(--sauge);background:var(--sauge-l)}
+.choice.locked{cursor:default}
+.choice.is-correct{border-color:#2E7D32!important;background:#E8F5E9!important}
+.choice.is-wrong{border-color:var(--rouge)!important;background:#FDECEA!important}
+.choice.reveal{border-color:#2E7D32!important;background:#F1F8F1!important}
+.letter{flex-shrink:0;width:28px;height:28px;border-radius:50%;
+background:var(--beige);border:1.5px solid var(--border);
+font-weight:700;font-size:12px;display:flex;
+align-items:center;justify-content:center;
+color:var(--noir);transition:all .15s}
+.choice.is-correct .letter{background:#2E7D32;border-color:#2E7D32;color:#fff}
+.choice.is-wrong .letter{background:var(--rouge);border-color:var(--rouge);color:#fff}
+.choice.reveal .letter{background:#2E7D32;border-color:#2E7D32;color:#fff}
+.choice-text{font-size:15px;line-height:1.5;padding-top:4px;color:var(--noir)}
+.fb{padding:11px 14px;border-radius:9px;margin-top:10px;
+font-size:13.5px;font-weight:600;display:none;line-height:1.5}
+.fb.show{display:block}
+.fb.ok{background:#E8F5E9;color:#1B5E20;border-left:4px solid #2E7D32}
+.fb.ko{background:#FDECEA;color:#7F1D1D;border-left:4px solid var(--rouge)}
+.btn{display:inline-flex;align-items:center;justify-content:center;
+gap:7px;padding:11px 24px;border:none;border-radius:9px;
+font-family:'Outfit',sans-serif;font-weight:600;font-size:14px;
+cursor:pointer;transition:all .18s;letter-spacing:.2px}
+.btn-vert{background:var(--vert);color:var(--blanc)}
+.btn-vert:hover{background:#0A1E0F}
+.btn-or{background:var(--or);color:var(--vert)}
+.btn-or:hover{background:#E0A030}
+.btn-outline{background:var(--blanc);color:var(--vert);
+border:1.5px solid var(--vert)}
+.btn-outline:hover{background:var(--sauge-l)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.nav-row{display:flex;gap:10px;justify-content:space-between;
+align-items:center;flex-wrap:wrap;margin-top:20px}
+.res-wrap{max-width:580px;margin:28px auto}
+.score-ring{width:148px;height:148px;border-radius:50%;
+border:8px solid var(--vert);margin:20px auto;
+display:flex;flex-direction:column;
+align-items:center;justify-content:center;
+background:var(--sauge-l)}
+.score-pct{font-family:'Cormorant Garamond',serif;
+font-size:42px;font-weight:700;color:var(--vert)}
+.score-lbl{font-size:11px;color:var(--muted);margin-top:1px}
+.mention{font-family:'Cormorant Garamond',serif;
+font-size:22px;font-weight:600;color:var(--vert);
+margin:14px 0;text-align:center}
+.breakdown{background:var(--beige);border-radius:10px;padding:16px;
+margin:16px 0;font-size:13.5px;line-height:2.1}
+.send-st{font-size:13px;margin-top:12px;text-align:center}
+.s-wait{color:var(--muted)}.s-ok{color:#2E7D32;font-weight:600}
+.s-err{color:var(--rouge)}
+.corrige-item{background:var(--blanc);border-radius:12px;padding:22px;
+margin-bottom:16px;box-shadow:0 1px 8px rgba(12,38,19,.07)}
+.corrige-qnum{display:inline-block;font-size:11px;font-weight:700;
+letter-spacing:.5px;padding:2px 10px;border-radius:10px;
+margin-bottom:10px}
+.corrige-qnum.ok{background:#E8F5E9;color:#1B5E20}
+.corrige-qnum.ko{background:#FDECEA;color:#7F1D1D}
+.corrige-qnum.skip{background:#F5F5F5;color:#666}
+.corrige-qtxt{font-family:'Cormorant Garamond',serif;font-size:16px;
+font-weight:600;color:var(--vert);margin-bottom:14px;line-height:1.4}
+.corrige-block{margin-bottom:12px}
+.corrige-label{font-size:11px;font-weight:700;letter-spacing:.5px;
+color:var(--muted);text-transform:uppercase;margin-bottom:4px}
+.corrige-answer{background:var(--beige);border-radius:7px;padding:10px 12px;
+font-size:13.5px;line-height:1.6;color:var(--noir)}
+.corrige-mcq-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.mcq-chip{padding:5px 12px;border-radius:20px;font-size:12.5px;font-weight:600}
+.mcq-correct{background:#E8F5E9;color:#1B5E20;border:1px solid #A5D6A7}
+.mcq-wrong{background:#FDECEA;color:#7F1D1D;border:1px solid #FFCDD2}
+.mcq-good{background:#E8F5E9;color:#1B5E20;border:1.5px solid #2E7D32}
+@media print{
+.hdr,.prog-wrap,.nav-row,#btn-start,.btn{display:none!important}
+.screen{display:none!important}
+#screen-corrige{display:block!important}
+body{background:#fff;font-size:12px}
+.corrige-item{box-shadow:none;border:1px solid #ddd;break-inside:avoid}
+main{padding:10px}
+}
+.q-visual{width:100%;height:110px;overflow:hidden;border-radius:10px 10px 0 0;
+margin:-26px -26px 20px -26px;width:calc(100% + 52px)}
+.q-visual svg{width:100%;height:110px;display:block}
+.q-theme-label{display:flex;align-items:center;gap:8px;
+margin-bottom:16px;padding:6px 12px;
+background:var(--vert);border-radius:6px;
+font-size:11px;font-weight:700;letter-spacing:.6px;
+color:var(--or);text-transform:uppercase;
+width:fit-content}
+.q-card{overflow:hidden;padding-top:0}
+.q-card-inner{padding:20px 26px 26px}
+@media(max-width:600px){
+main{padding:12px 8px 70px}
+.q-card{padding:0}
+.q-card-inner{padding:14px 14px 18px}
+.card{padding:18px}
+.hdr{padding:12px 14px}
+.hdr-text h1{font-size:14px}
+.hdr-text p{font-size:10px}
+.q-text{font-size:16px}
+.choice{padding:10px 12px}
+.choice-text{font-size:14px}
+.btn{padding:12px 16px;font-size:13px}
+.nav-row{gap:8px}
+.q-visual{height:80px;margin:-0 -0 16px -0;width:100%;border-radius:10px 10px 0 0}
+.q-visual svg{height:80px}
+.welcome-wrap{margin:12px auto}
+}
+</style>
+</head>
+<body>
+<header class="hdr">
+<div class="hdr-brand">
+<div class="hdr-logo">
+<svg width="42" height="42" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg">
+<polygon points="21,2 40,21 21,40 2,21" fill="#FFBD46"/>
+<polygon points="21,4 38,21 21,38 4,21" fill="none" stroke="#0C2613" stroke-width="1" opacity=".3"/>
+<text x="13" y="24" font-family="Cormorant Garamond,serif" font-size="13" font-weight="700" fill="#0C2613" transform="rotate(-12,13,24)">A</text>
+<text x="22" y="28" font-family="Cormorant Garamond,serif" font-size="13" font-weight="700" fill="#0C2613" transform="rotate(-12,22,28)">É</text>
+</svg>
+</div>
+<div class="hdr-text">
+<h1>Académie ÉLYSENS</h1>
+<p>Réflexologie — Quiz 2 · 20 questions</p>
+</div>
+</div>
+<div class="score-badge" id="live-score">— / 100</div>
+</header>
+<div class="prog-wrap" id="prog-wrap">
+<div class="prog-bar-bg"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+<div class="prog-info">
+<span id="prog-text">Question 1 / 40</span>
+<span id="prog-pct">0 %</span>
+</div>
+</div>
+<main>
+<div class="screen active" id="screen-welcome">
+<div class="welcome-wrap">
+<div class="card">
+<div class="brand-pill">ACADÉMIE <span>ÉLYSENS</span></div>
+<h2>Quiz de révision</h2>
+<p class="sub">Réflexologie plantaire et palmaire · Quiz 2 · Les systèmes nerveux et endocrinien · Sections 5 et 6 · 20 questions</p>
+<div class="instr">
+<strong>Consignes :</strong>
+<ul>
+<li>Relisez la section correspondante dans votre cahier avant de répondre.</li>
+<li><strong>1‑A</strong> — Répondez avec vos propres mots.</li>
+<li><strong>1‑B</strong> — Sélectionnez la section où vous avez trouvé l'information.</li>
+<li>Vous pouvez quitter et reprendre à tout moment — votre progression est sauvegardée.</li>
+</ul>
+</div>
+<div class="alert">
+⚠️ <strong>Note importante :</strong> La note est calculée à partir des questions 1‑B.
+Les réponses 1‑A sont vérifiées par l'enseignant. Une réponse absente ou
+insuffisante entraîne une pénalité pouvant aller jusqu'à <strong>50 % de la note finale</strong>.
+Ces questionnaires constituent votre meilleure préparation à l'examen de fin de formation.
+</div>
+<div class="field">
+<label for="inp-name">Nom complet *</label>
+<input type="text" id="inp-name" placeholder="Prénom Nom">
+</div>
+<div class="field">
+<label for="inp-email">Adresse courriel *</label>
+<input type="email" id="inp-email" placeholder="votre@courriel.com">
+</div>
+<div class="err" id="err-msg">Veuillez entrer votre nom et une adresse courriel valide.</div>
+<button class="btn btn-vert" id="btn-start" style="width:100%;padding:13px;font-size:15px">
+▶&nbsp;&nbsp;Commencer le quiz
+</button>
+</div>
+</div>
+</div>
+<div class="screen" id="screen-quiz">
+<div id="q-container"></div>
+</div>
+<div class="screen" id="screen-results">
+<div class="res-wrap">
+<div class="card" style="text-align:center">
+<div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;color:var(--vert)">
+Quiz terminé !
+</div>
+<div class="score-ring">
+<div class="score-pct" id="res-pct">—</div>
+<div class="score-lbl">sur 100</div>
+</div>
+<div class="mention" id="res-mention"></div>
+<div class="breakdown" id="res-breakdown" style="text-align:left"></div>
+<div class="alert" style="text-align:left">
+⚠️ Cette note sera ajustée par l'enseignant après révision des réponses écrites (1‑A).
+Une réponse insuffisante peut entraîner une pénalité jusqu'à 50 %.
+</div>
+<div id="send-status" class="send-st s-wait">⏳ Envoi des résultats en cours…</div>
+<div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+<button class="btn btn-vert" style="flex:1;min-width:180px" onclick="showCorrige()">
+📋&nbsp; Voir le corrigé complet
+</button>
+<button class="btn btn-outline" style="flex:1;min-width:180px" onclick="window.print()">
+🖨&nbsp; Imprimer / PDF
+</button>
+</div>
+<button class="btn" onclick="restartQuiz()" style="width:100%;margin-top:10px;background:#fff;color:#8C0009;border:1.5px solid #8C0009;font-family:Outfit,sans-serif;font-weight:600;font-size:14px;padding:11px;border-radius:9px;cursor:pointer">
+🔄&nbsp; Recommencer le quiz à zéro
+</button>
+</div>
+</div>
+</div>
+<div class="screen" id="screen-corrige">
+<div style="max-width:760px;margin:0 auto">
+<div class="card" style="margin-bottom:20px">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+<div>
+<div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--vert)">
+Corrigé complet — Réflexologie, quiz 2
+</div>
+<div style="font-size:13px;color:var(--muted);margin-top:3px" id="corrige-info"></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn btn-outline" style="font-size:13px;padding:8px 16px" onclick="show('screen-results')">
+← Retour aux résultats
+</button>
+<button class="btn btn-vert" style="font-size:13px;padding:8px 16px" onclick="window.print()">
+🖨 Imprimer
+</button>
+</div>
+</div>
+</div>
+<div id="corrige-list"></div>
+</div>
+</div>
+<div id="float-submit" style="display:none;position:fixed;bottom:20px;right:20px;z-index:999">
+<button onclick="soumettreMaintenant()" style="
+background:var(--orange);color:#fff;
+border:none;border-radius:30px;
+padding:13px 22px;
+font-family:Outfit,sans-serif;font-weight:700;font-size:14px;
+cursor:pointer;
+box-shadow:0 4px 16px rgba(224,115,46,.45);
+transition:all .2s">
+✔ Soumettre maintenant
+</button>
+</div>
+</main>
+<script>
+const SVGS = {
+5: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 110" preserveAspectRatio="xMidYMid slice">
+<rect width="760" height="110" fill="#0C2613"/>
+<g transform="translate(380,64) scale(0.5) translate(-375,-57)"><path d="M350 36 C345 55 348 72 356 90 C362 100 380 100 386 90 C392 78 394 60 400 44 C404 34 396 28 386 32 C372 37 356 30 350 36 Z" fill="none" stroke="#9EC8B0" stroke-width="1.6" opacity=".6"/><ellipse cx="352" cy="22" rx="7" ry="8.8" fill="#9EC8B0" opacity=".45"/><ellipse cx="366" cy="18" rx="5.5" ry="6.9" fill="#9EC8B0" opacity=".45"/><ellipse cx="378" cy="19" rx="5" ry="6.2" fill="#9EC8B0" opacity=".45"/><ellipse cx="389" cy="22" rx="4.5" ry="5.6" fill="#9EC8B0" opacity=".45"/><ellipse cx="398" cy="27" rx="4" ry="5.0" fill="#9EC8B0" opacity=".45"/></g>
+<line x1="150" y1="64" x2="320" y2="64" stroke="#9EC8B0" stroke-width="1" opacity=".3"/><line x1="440" y1="64" x2="610" y2="64" stroke="#9EC8B0" stroke-width="1" opacity=".3"/>
+<circle cx="150" cy="64" r="14" fill="#FFBD46"/><text x="150" y="69" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="14" font-weight="700" fill="#0C2613">5</text>
+<text x="380" y="104" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="10" fill="#FFBD46" letter-spacing="2">LE SYSTÈME NERVEUX</text>
+</svg>`,
+6: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 110" preserveAspectRatio="xMidYMid slice">
+<rect width="760" height="110" fill="#0C2613"/>
+<g transform="translate(380,64) scale(0.5) translate(-375,-57)"><path d="M350 36 C345 55 348 72 356 90 C362 100 380 100 386 90 C392 78 394 60 400 44 C404 34 396 28 386 32 C372 37 356 30 350 36 Z" fill="none" stroke="#9EC8B0" stroke-width="1.6" opacity=".6"/><ellipse cx="352" cy="22" rx="7" ry="8.8" fill="#9EC8B0" opacity=".45"/><ellipse cx="366" cy="18" rx="5.5" ry="6.9" fill="#9EC8B0" opacity=".45"/><ellipse cx="378" cy="19" rx="5" ry="6.2" fill="#9EC8B0" opacity=".45"/><ellipse cx="389" cy="22" rx="4.5" ry="5.6" fill="#9EC8B0" opacity=".45"/><ellipse cx="398" cy="27" rx="4" ry="5.0" fill="#9EC8B0" opacity=".45"/></g>
+<line x1="150" y1="64" x2="320" y2="64" stroke="#9EC8B0" stroke-width="1" opacity=".3"/><line x1="440" y1="64" x2="610" y2="64" stroke="#9EC8B0" stroke-width="1" opacity=".3"/>
+<circle cx="150" cy="64" r="14" fill="#FFBD46"/><text x="150" y="69" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="14" font-weight="700" fill="#0C2613">6</text>
+<text x="380" y="104" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="10" fill="#FFBD46" letter-spacing="2">LE SYSTÈME ENDOCRINIEN</text>
+</svg>`
+};
+
+const QTHEM = [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6];
+const SCRIPT_URL = "REPLACE_WITH_GOOGLE_SCRIPT_URL";
+const PTS = 100/20;
+const CORRECT_ANS=[
+"il influence directement la capacité du corps à recevoir le soin",
+"Le nerf vague est un nerf crânien qui descend de la base du crâne jusqu'à l'abdomen sans passer par la moelle. Il participe à la régulation du rythme cardiaque et de la digestion.",
+"recevoir les informations, d'intégrer les stimuli et d'élaborer des réponses nerveuses",
+"transporter la sensibilité, c'est-à-dire les sensations du corps, et de transmettre la motricité",
+"Les 31 paires de nerfs rachidiens sortent de la moelle épinière entre les vertèbres",
+"les fonctions internes qui ne dépendent pas de la volonté : la respiration, la circulation, le métabolisme et les fonctions reproductrices",
+"Elle ralentit et restaure.",
+"Entre la jonction des zones 1 et 2, sous la corde du tendon du gros orteil, juste sous la ligne du diaphragme.",
+"La colonne et le SNA sont les deux premiers points travaillés dans le soin, juste après l'ouverture, suivis de l'hypothalamus, de l'hypophyse et de l'épiphyse.",
+"garde quelques instants en polarité pour laisser l'énergie se rééquilibrer avant de poursuivre",
+"le système endocrinien poursuit ce travail en libérant des hormones qui prolongent, soutiennent et stabilisent les réponses du corps",
+"le système nerveux ressemble à un appel téléphonique, rapide, où l'action suit tout de suite",
+"Régulation des cycles éveil et sommeil (mélatonine)",
+"il fait le lien entre le système nerveux et le système endocrinien, reçoit l'information du cerveau et commande l'hypophyse",
+"la thyroïde règle la vitesse des métabolismes",
+"Ce sont entre autres le cortisol, l'aldostérone, la progestérone, les œstrogènes et la testostérone.",
+"Trois pressions seulement, accompagnées de trois respirations",
+"Le pancréas est le seul point de cette famille travaillé davantage en chenille, parce que sa zone est plus grande",
+"Directement au centre de l'empreinte digitale du gros orteil.",
+"le soin se concentre sur les autres systèmes : les points du système reproducteur et du système endocrinien restent au repos"
+];
+const QS=[
+{"id": 1, "q": "Pourquoi le système nerveux est-il toujours abordé en premier en réflexologie?", "ok": "D", "ch": [{"l": "A", "t": "5.6 Les points réflexes du système nerveux"}, {"l": "B", "t": "5.7 La méthode de travail"}, {"l": "C", "t": "6.3 Les glandes endocrines"}, {"l": "D", "t": "5.2 Mise en contexte"}, {"l": "E", "t": "6.4 La règle de douceur"}]},
+{"id": 2, "q": "Qu'est-ce que le nerf vague et quel est son rôle?", "ok": "B", "ch": [{"l": "A", "t": "6.5 Les points réflexes et leur ordre"}, {"l": "B", "t": "5.4 Le système nerveux périphérique"}, {"l": "C", "t": "5.7 La méthode de travail"}, {"l": "D", "t": "6.4 La règle de douceur"}, {"l": "E", "t": "5.2 Mise en contexte"}]},
+{"id": 3, "q": "Quel est le rôle général du système nerveux central?", "ok": "D", "ch": [{"l": "A", "t": "5.7 La méthode de travail"}, {"l": "B", "t": "6.6 La grossesse"}, {"l": "C", "t": "5.5 Le système nerveux autonome"}, {"l": "D", "t": "5.3 Le système nerveux central"}, {"l": "E", "t": "6.4 La règle de douceur"}]},
+{"id": 4, "q": "Quelles sont les fonctions du système nerveux périphérique?", "ok": "C", "ch": [{"l": "A", "t": "6.3 Les glandes endocrines"}, {"l": "B", "t": "5.2 Mise en contexte"}, {"l": "C", "t": "5.4 Le système nerveux périphérique"}, {"l": "D", "t": "5.5 Le système nerveux autonome"}, {"l": "E", "t": "6.6 La grossesse"}]},
+{"id": 5, "q": "Combien de paires de nerfs rachidiens sortent de la moelle épinière?", "ok": "E", "ch": [{"l": "A", "t": "5.6 Les points réflexes du système nerveux"}, {"l": "B", "t": "5.7 La méthode de travail"}, {"l": "C", "t": "6.3 Les glandes endocrines"}, {"l": "D", "t": "6.2 Mise en contexte"}, {"l": "E", "t": "5.4 Le système nerveux périphérique"}]},
+{"id": 6, "q": "Que gère le système nerveux autonome?", "ok": "D", "ch": [{"l": "A", "t": "6.6 La grossesse"}, {"l": "B", "t": "6.5 Les points réflexes et leur ordre"}, {"l": "C", "t": "5.6 Les points réflexes du système nerveux"}, {"l": "D", "t": "5.5 Le système nerveux autonome"}, {"l": "E", "t": "5.7 La méthode de travail"}]},
+{"id": 7, "q": "Quel est le rôle du parasympathique?", "ok": "B", "ch": [{"l": "A", "t": "6.6 La grossesse"}, {"l": "B", "t": "5.5 Le système nerveux autonome"}, {"l": "C", "t": "5.4 Le système nerveux périphérique"}, {"l": "D", "t": "6.5 Les points réflexes et leur ordre"}, {"l": "E", "t": "5.3 Le système nerveux central"}]},
+{"id": 8, "q": "Où se trouve le point réflexe des surrénales?", "ok": "A", "ch": [{"l": "A", "t": "5.6 Les points réflexes du système nerveux"}, {"l": "B", "t": "6.5 Les points réflexes et leur ordre"}, {"l": "C", "t": "5.5 Le système nerveux autonome"}, {"l": "D", "t": "6.4 La règle de douceur"}, {"l": "E", "t": "5.2 Mise en contexte"}]},
+{"id": 9, "q": "Quels sont les deux premiers points travaillés dans le soin, et comment poursuis-tu ensuite?", "ok": "B", "ch": [{"l": "A", "t": "6.6 La grossesse"}, {"l": "B", "t": "5.7 La méthode de travail"}, {"l": "C", "t": "5.4 Le système nerveux périphérique"}, {"l": "D", "t": "5.5 Le système nerveux autonome"}, {"l": "E", "t": "6.5 Les points réflexes et leur ordre"}]},
+{"id": 10, "q": "Que fais-tu lorsqu'une zone est cristallisée?", "ok": "C", "ch": [{"l": "A", "t": "6.3 Les glandes endocrines"}, {"l": "B", "t": "5.3 Le système nerveux central"}, {"l": "C", "t": "5.7 La méthode de travail"}, {"l": "D", "t": "6.2 Mise en contexte"}, {"l": "E", "t": "5.6 Les points réflexes du système nerveux"}]},
+{"id": 11, "q": "Quel rôle joue le système endocrinien en lien avec le système nerveux?", "ok": "A", "ch": [{"l": "A", "t": "6.2 Mise en contexte"}, {"l": "B", "t": "5.5 Le système nerveux autonome"}, {"l": "C", "t": "6.3 Les glandes endocrines"}, {"l": "D", "t": "6.4 La règle de douceur"}, {"l": "E", "t": "5.3 Le système nerveux central"}]},
+{"id": 12, "q": "Quelle image aide à distinguer le système nerveux et le système endocrinien?", "ok": "C", "ch": [{"l": "A", "t": "5.6 Les points réflexes du système nerveux"}, {"l": "B", "t": "5.2 Mise en contexte"}, {"l": "C", "t": "6.2 Mise en contexte"}, {"l": "D", "t": "6.5 Les points réflexes et leur ordre"}, {"l": "E", "t": "6.6 La grossesse"}]},
+{"id": 13, "q": "Quel est le rôle principal de l'épiphyse?", "ok": "A", "ch": [{"l": "A", "t": "6.3 Les glandes endocrines"}, {"l": "B", "t": "6.2 Mise en contexte"}, {"l": "C", "t": "6.4 La règle de douceur"}, {"l": "D", "t": "5.5 Le système nerveux autonome"}, {"l": "E", "t": "5.4 Le système nerveux périphérique"}]},
+{"id": 14, "q": "Pourquoi l'hypothalamus est-il appelé le chef d'orchestre?", "ok": "E", "ch": [{"l": "A", "t": "5.4 Le système nerveux périphérique"}, {"l": "B", "t": "6.2 Mise en contexte"}, {"l": "C", "t": "6.4 La règle de douceur"}, {"l": "D", "t": "5.3 Le système nerveux central"}, {"l": "E", "t": "6.3 Les glandes endocrines"}]},
+{"id": 15, "q": "Quelle glande règle la vitesse des métabolismes?", "ok": "B", "ch": [{"l": "A", "t": "5.4 Le système nerveux périphérique"}, {"l": "B", "t": "6.3 Les glandes endocrines"}, {"l": "C", "t": "6.2 Mise en contexte"}, {"l": "D", "t": "6.4 La règle de douceur"}, {"l": "E", "t": "5.5 Le système nerveux autonome"}]},
+{"id": 16, "q": "Quelles sont les hormones dites stéroïdes?", "ok": "A", "ch": [{"l": "A", "t": "6.3 Les glandes endocrines"}, {"l": "B", "t": "6.4 La règle de douceur"}, {"l": "C", "t": "5.3 Le système nerveux central"}, {"l": "D", "t": "5.2 Mise en contexte"}, {"l": "E", "t": "6.5 Les points réflexes et leur ordre"}]},
+{"id": 17, "q": "Combien de pressions appliques-tu sur une glande endocrine?", "ok": "C", "ch": [{"l": "A", "t": "5.4 Le système nerveux périphérique"}, {"l": "B", "t": "6.3 Les glandes endocrines"}, {"l": "C", "t": "6.4 La règle de douceur"}, {"l": "D", "t": "6.2 Mise en contexte"}, {"l": "E", "t": "5.5 Le système nerveux autonome"}]},
+{"id": 18, "q": "Quel est le seul point endocrinien travaillé en chenille, et pourquoi?", "ok": "E", "ch": [{"l": "A", "t": "5.7 La méthode de travail"}, {"l": "B", "t": "6.6 La grossesse"}, {"l": "C", "t": "5.6 Les points réflexes du système nerveux"}, {"l": "D", "t": "6.2 Mise en contexte"}, {"l": "E", "t": "6.4 La règle de douceur"}]},
+{"id": 19, "q": "Où se trouve le point de l'hypophyse?", "ok": "D", "ch": [{"l": "A", "t": "6.6 La grossesse"}, {"l": "B", "t": "5.7 La méthode de travail"}, {"l": "C", "t": "5.5 Le système nerveux autonome"}, {"l": "D", "t": "6.5 Les points réflexes et leur ordre"}, {"l": "E", "t": "6.3 Les glandes endocrines"}]},
+{"id": 20, "q": "Comment adaptes-tu le soin pendant la grossesse?", "ok": "E", "ch": [{"l": "A", "t": "6.5 Les points réflexes et leur ordre"}, {"l": "B", "t": "5.2 Mise en contexte"}, {"l": "C", "t": "6.2 Mise en contexte"}, {"l": "D", "t": "5.3 Le système nerveux central"}, {"l": "E", "t": "6.6 La grossesse"}]}
+];
+
+const LS="elysens_quiz_reflexo_q2_v1";
+let S={name:"",email:"",cur:0,done:false,score:0,
+ans:Array(20).fill(0).map(()=>({txt:"",mcq:null,ok:false}))};
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function load(){try{const d=localStorage.getItem(LS);if(d){S=JSON.parse(d);return true}}catch(e){}return false}
+function reset(){localStorage.removeItem(LS);S={name:"",email:"",cur:0,done:false,score:0,ans:Array(20).fill(0).map(()=>({txt:"",mcq:null,ok:false}))}}
+function show(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.getElementById("prog-wrap").style.display=id==="screen-quiz"?"block":"none";
+document.getElementById("float-submit").style.display=id==="screen-quiz"?"block":"none";
+}
+document.addEventListener("DOMContentLoaded",()=>{
+document.getElementById("btn-start").addEventListener("click",startQuiz);
+if(load()&&S.name&&!S.done){
+if(confirm("Quiz en cours trouvé pour "+S.name+".\n\nReprendre à la question "+(S.cur+1)+" ?\n\n(Annuler = recommencer à zéro)")){
+show("screen-quiz");liveScore();render();
+}else{reset();}
+}
+if(S.done){showResults();}
+});
+function startQuiz(){
+const n=document.getElementById("inp-name").value.trim();
+const e=document.getElementById("inp-email").value.trim();
+const err=document.getElementById("err-msg");
+if(!n||!e||!e.includes("@")){err.style.display="block";return;}
+err.style.display="none";
+S.name=n;S.email=e;save();
+show("screen-quiz");liveScore();render();
+}
+function render(){
+const i=S.cur,q=QS[i],ans=S.ans[i],locked=ans.mcq!==null;
+const pct=Math.round(i/20*100);
+document.getElementById("prog-bar").style.width=pct+"%";
+document.getElementById("prog-text").textContent="Question "+(i+1)+" / 20";
+document.getElementById("prog-pct").textContent=pct+" %";
+let ch="";
+const validAnswers = q.oks || [q.ok];
+q.ch.forEach(c=>{
+let cls="choice";
+if(locked){
+cls+=" locked";
+if(validAnswers.includes(c.l))cls+=" is-correct";
+else if(c.l===ans.mcq && !ans.ok)cls+=" is-wrong";
+}
+ch+=`<div class="${cls}" data-letter="${c.l}"><div class="letter">${c.l}</div><div class="choice-text">${c.t}</div></div>`;
+});
+let fb="";
+if(locked){
+const validAnsList = q.oks || [q.ok];
+const sectList = validAnsList.map(l=>q.ch.find(c=>c.l===l).t).join(" — ou — ");
+const cAns=CORRECT_ANS[i];
+fb=ans.ok
+?`<div class="fb ok show">✅ Bonne réponse ! Section : <strong>${sectList}</strong><br><span style="font-weight:400;font-size:13px;display:block;margin-top:6px;opacity:.9">📖 Réponse attendue : ${cAns}</span></div>`
+:`<div class="fb ko show">❌ La bonne réponse est : <strong>${sectList}</strong><br><span style="font-weight:400;font-size:13px;display:block;margin-top:6px;opacity:.9">📖 Réponse attendue : ${cAns}</span></div>`;
+}
+const isLast=i===19;
+const nxt=isLast
+?`<button class="btn btn-or" id="btn-next" ${!locked?"disabled":""} onclick="finish()">Terminer le quiz ✓</button>`
+:`<button class="btn btn-vert" id="btn-next" ${!locked?"disabled":""} onclick="goTo(${i+1})">Suivant →</button>`;
+const themeNum = QTHEM[i];
+const themeSvg = SVGS[themeNum] || "";
+document.getElementById("q-container").innerHTML=`
+<div class="q-card">
+<div class="q-visual">${themeSvg}</div>
+<div class="q-card-inner">
+<div class="q-num">QUESTION ${i+1} / 20</div>
+<div class="q-text">${q.q}</div>
+<div class="part-label">1 — A &nbsp;·&nbsp; Réponse à développement</div>
+<div class="part-hint">Consultez votre cahier et répondez avec vos propres mots :</div>
+<textarea id="ta" placeholder="Écrivez votre réponse ici…" ${locked?"disabled":""}>${ans.txt}</textarea>
+<div class="autosave">${locked?"🔒 Réponse verrouillée après le choix de section (1‑B)":"💾 Sauvegarde automatique à chaque frappe"}</div>
+<hr class="sep">
+<div class="part-label">1 — B &nbsp;·&nbsp; Section du cahier</div>
+<div class="part-hint">Dans quelle section avez-vous trouvé cette information ?</div>
+<div id="cw">${ch}</div>
+${fb}
+<div class="nav-row">
+<button class="btn btn-outline" onclick="goTo(${i-1})" ${i===0?"disabled":""}>← Précédent</button>
+<span style="font-size:13px;color:var(--muted)">Score : <strong>${Math.round(S.score)}</strong> / 100</span>
+${nxt}
+</div>
+</div>
+</div>`;
+document.getElementById("ta").addEventListener("input",e=>{S.ans[S.cur].txt=e.target.value;save();});
+if(!locked){
+document.getElementById("cw").addEventListener("click",e=>{
+const el=e.target.closest(".choice");
+if(!el)return;
+pick(el.dataset.letter);
+});
+}
+window.scrollTo(0,0);
+}
+function pick(letter){
+const i=S.cur,q=QS[i],ans=S.ans[i];
+if(ans.mcq!==null)return;
+const ta=document.getElementById("ta");
+if(ta)ans.txt=ta.value;
+ans.mcq=letter;
+const validAnswers = q.oks || [q.ok];
+ans.ok = validAnswers.includes(letter);
+if(ans.ok)S.score=Math.min(100,S.score+PTS);
+save();liveScore();render();
+}
+function goTo(idx){
+const ta=document.getElementById("ta");
+if(ta)S.ans[S.cur].txt=ta.value;
+save();
+if(idx<0||idx>=20)return;
+S.cur=idx;save();render();
+}
+function liveScore(){
+document.getElementById("live-score").textContent=Math.round(S.score)+" / 100";
+}
+function soumettreMaintenant(){
+if(confirm("Soumettre le quiz maintenant ? Les questions non répondues compteront comme incorrectes.")){
+const ta=document.getElementById("ta");
+if(ta)S.ans[S.cur].txt=ta.value;
+S.done=true;save();showResults();send();
+}
+}
+function finish(){
+const ta=document.getElementById("ta");
+if(ta)S.ans[S.cur].txt=ta.value;
+S.done=true;save();showResults();send();
+}
+function showResults(){
+show("screen-results");
+const pct=Math.round(S.score);
+const correct=S.ans.filter(a=>a.ok).length;
+const withTxt=S.ans.filter(a=>a.txt.trim().length>15).length;
+document.getElementById("res-pct").textContent=pct+" %";
+document.getElementById("live-score").textContent=pct+" / 100";
+const ms=[[90,"🏆 Excellent !"],[80,"🌟 Très bien"],[70,"👍 Bien"],[60,"📖 Passable"],[0,"⚠️ À revoir"]];
+document.getElementById("res-mention").textContent=ms.find(m=>pct>=m[0])[1];
+document.getElementById("res-breakdown").innerHTML=`
+<strong>Résumé</strong><br>
+📊 Score QCM (1‑B) : <strong>${pct} / 100</strong><br>
+✅ Bonnes réponses : <strong>${correct} / 20</strong><br>
+✍️ Réponses écrites (1‑A) : <strong>${withTxt} / 20</strong> complétées<br>
+👤 ${S.name}<br>📧 ${S.email}<br>
+📅 ${new Date().toLocaleDateString("fr-CA",{day:"2-digit",month:"long",year:"numeric"})}`;
+}
+function restartQuiz(){
+if(confirm("Recommencer le quiz ? Toute votre progression sera effacée.")){
+reset();
+document.getElementById("inp-name").value="";
+document.getElementById("inp-email").value="";
+document.getElementById("live-score").textContent="— / 100";
+show("screen-welcome");
+}
+}
+function send(){
+const el=document.getElementById("send-status");
+if(SCRIPT_URL==="REPLACE_WITH_GOOGLE_SCRIPT_URL"){
+el.className="send-st s-err";
+el.textContent="⚙️ URL Google Apps Script non configurée.";
+return;
+}
+const timeout = setTimeout(()=>{
+el.className="send-st s-ok";
+el.textContent="✅ Résultats transmis. Vérifiez votre Google Sheet.";
+}, 12000);
+const payload = JSON.stringify({
+module:"Réflexologie Quiz 2", nom:S.name, courriel:S.email,
+date:new Date().toISOString(),
+score:Math.round(S.score),
+reponses:S.ans.map((a,i)=>({q:i+1,texte:a.txt,choix:a.mcq,correct:a.ok}))
+});
+fetch(SCRIPT_URL,{
+method:"POST",
+mode:"no-cors",
+headers:{"Content-Type":"text/plain"},
+body:payload
+})
+.then(()=>{
+clearTimeout(timeout);
+el.className="send-st s-ok";
+el.textContent="✅ Résultats transmis à l'enseignant.";
+})
+.catch(()=>{
+clearTimeout(timeout);
+el.className="send-st s-err";
+el.textContent="❌ Erreur d'envoi — contactez votre enseignant.";
+});
+}
+function showCorrige(){
+show("screen-corrige");
+const info=document.getElementById("corrige-info");
+info.textContent=S.name+" · "+S.email+" · Score : "+Math.round(S.score)+" / 100 · "+
+new Date().toLocaleDateString("fr-CA",{day:"2-digit",month:"long",year:"numeric"});
+const list=document.getElementById("corrige-list");
+let html="";
+QS.forEach((q,i)=>{
+const ans=S.ans[i];
+const locked=ans.mcq!==null;
+const correct=q.ch.find(c=>c.l===q.ok);
+const chosen=ans.mcq?q.ch.find(c=>c.l===ans.mcq):null;
+let status="skip",statusTxt="Non répondue";
+if(locked){status=ans.ok?"ok":"ko";statusTxt=ans.ok?"✅ Correcte":"❌ Incorrecte";}
+html+=`
+<div class="corrige-item">
+<div class="corrige-qnum ${status}">${statusTxt} — Question ${i+1}/20</div>
+<div class="corrige-qtxt">${q.q}</div>
+<div class="corrige-block">
+<div class="corrige-label">1 — A · Réponse développement</div>
+<div class="corrige-answer">${ans.txt.trim()||'<em style="color:var(--muted)">Aucune réponse écrite</em>'}</div>
+</div>
+<div class="corrige-block">
+<div class="corrige-label">✅ Bonne réponse — Corrigé</div>
+<div class="corrige-answer" style="border-left:3px solid #2E7D32;background:#E8F5E9;color:#1B5E20">${CORRECT_ANS[i]}</div>
+</div>
+<div class="corrige-block">
+<div class="corrige-label">1 — B · Section du cahier</div>
+<div class="corrige-mcq-row">
+${chosen && !ans.ok?`<div class="mcq-chip mcq-wrong">❌ Votre choix : ${chosen.t}</div>`:''}
+${(q.oks||[q.ok]).map(l=>`<div class="mcq-chip mcq-good">✅ ${q.ch.find(c=>c.l===l).t}</div>`).join('')}
+</div>
+</div>
+</div>`;
+});
+list.innerHTML=html;
+window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
